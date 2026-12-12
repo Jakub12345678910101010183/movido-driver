@@ -104,12 +104,19 @@ export function createApi(sb: SupabaseClient) {
     async submitCheck(input: {
       requestId: string; items: CheckItem[]; vehicleId: number | null; odometer: number | null;
       notes: string | null; photos: string[]; lat: number | null; lng: number | null; checkedAt: string;
+      checklistVersion?: string; declaration?: boolean; signature?: string | null;
     }): Promise<Result<{ id: string; result: "pass" | "fail"; critical_defect: boolean; replayed: boolean }>> {
-      const { data, error } = await sb.rpc("driver_submit_vehicle_check", {
+      const args: Record<string, unknown> = {
         p_request_id: input.requestId, p_items: input.items, p_vehicle_id: input.vehicleId,
         p_odometer: input.odometer, p_notes: input.notes, p_photos: input.photos,
         p_lat: input.lat, p_lng: input.lng, p_checked_at: input.checkedAt,
-      });
+      };
+      // Movido Checks arguments only when set, so a check queued by an older
+      // app version replays with exactly the arguments it was made with.
+      if (input.checklistVersion !== undefined) args.p_checklist_version = input.checklistVersion;
+      if (input.declaration !== undefined) args.p_declaration = input.declaration;
+      if (input.signature !== undefined) args.p_signature = input.signature;
+      const { data, error } = await sb.rpc("driver_submit_vehicle_check", args);
       return wrap(data as { id: string; result: "pass" | "fail"; critical_defect: boolean; replayed: boolean }, error);
     },
 

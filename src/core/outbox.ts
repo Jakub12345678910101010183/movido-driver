@@ -32,7 +32,9 @@ export type OutboxAction =
   | { kind: "fuel"; fuelType: FuelType; litres: number; pricePerLitre: number | null; totalCost: number | null;
       mileage: number | null; station: string | null; lat: number | null; lng: number | null; receipt: LocalFile | null; filledAt: string }
   | { kind: "vehicle_check"; items: CheckItem[]; vehicleId: number | null; odometer: number | null; notes: string | null;
-      photos: LocalFile[]; lat: number | null; lng: number | null; checkedAt: string }
+      photos: LocalFile[]; lat: number | null; lng: number | null; checkedAt: string;
+      // Movido Checks (DVSA). Absent on checks queued by app versions before it.
+      checklistVersion?: string; declaration?: boolean; signature?: string | null }
   | { kind: "message"; content: string; senderId: string; organizationId: string }
   | { kind: "read_messages"; ids: number[] };
 
@@ -266,7 +268,8 @@ export class Outbox {
         break;
       case "vehicle_check":
         r = await api.submitCheck({ requestId: item.id, items: a.items, vehicleId: a.vehicleId, odometer: a.odometer,
-          notes: a.notes, photos: a.photos.map((p) => p.path), lat: a.lat, lng: a.lng, checkedAt: a.checkedAt });
+          notes: a.notes, photos: a.photos.map((p) => p.path), lat: a.lat, lng: a.lng, checkedAt: a.checkedAt,
+          checklistVersion: a.checklistVersion, declaration: a.declaration, signature: a.signature });
         break;
       case "message":
         r = await api.sendMessage({ requestId: item.id, senderId: a.senderId, organizationId: a.organizationId, content: a.content });

@@ -37,6 +37,12 @@ const CODES = [
   "PHOTO_MISSING",
   "INVALID_RECEIPT",
   "INVALID_POSITION",
+  "CHECKLIST_INCOMPLETE",
+  "DECLARATION_REQUIRED",
+  "SIGNATURE_REQUIRED",
+  "DUPLICATE_ITEM",
+  "INVALID_ODOMETER",
+  "INVALID_CHECKLIST",
 ] as const;
 
 export function describeError(err: BackendError | null | undefined): string {

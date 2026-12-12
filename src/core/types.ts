@@ -1,6 +1,7 @@
 // Shapes of the MOViDO backend as the driver sees it. Column names and status
 // values are the production ones (public.jobs, job_status, pod_status…); the
 // driver app does not invent its own status system.
+import type { ChecklistKey } from "./checklist.ts";
 
 export type JobStatus = "pending" | "assigned" | "in_progress" | "completed" | "cancelled";
 export type StopStatus = "pending" | "arrived" | "completed";
@@ -80,8 +81,7 @@ export type IncidentType =
 
 export type FuelType = "diesel" | "adblue" | "petrol" | "hvo";
 
-export type CheckKey =
-  | "tyres" | "lights" | "brakes" | "mirrors" | "body" | "trailer" | "coupling"
-  | "fluids" | "safety_equipment" | "damage" | "other";
+/** DVSA walkaround keys (src/core/checklist.ts) plus keys only the first 11 item list used. */
+export type CheckKey = ChecklistKey | "trailer" | "fluids" | "safety_equipment";
 
 export interface CheckItem { key: CheckKey; status: "pass" | "fail" | "na"; note?: string }
